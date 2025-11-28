@@ -1,62 +1,96 @@
 #include "grid.h"
 #include "simulation_state.h"
+#include "grid.h"
+#include "simulation_state.h"
 
-// ============================================================================
-// GRID.CPP - Grid utilities
-// ============================================================================
+// Global grid and data stored as simple arrays
+int gridRows;
+int gridCols;
+char grid[MAX_ROWS][MAX_COLS];
 
-// ----------------------------------------------------------------------------
-// Check if a position is inside the grid.
-// ----------------------------------------------------------------------------
-// Returns true if x,y are within bounds.
-// ----------------------------------------------------------------------------
-bool isInBounds() {
+int spawnCount;
+int spawnPointsX[MAX_SPAWNS];
+int spawnPointsY[MAX_SPAWNS];
+
+int destCount;
+int destPointsX[MAX_DESTS];
+int destPointsY[MAX_DESTS];
+
+// --------------------------------------------------
+// Check bounds
+// --------------------------------------------------
+bool isInBounds(int x, int y) {
+    return x >= 0 && x < gridCols && y >= 0 && y < gridRows;
 }
 
-// ----------------------------------------------------------------------------
-// Check if a tile is a track tile.
-// ----------------------------------------------------------------------------
-// Returns true if the tile can be traversed by trains.
-// ----------------------------------------------------------------------------
-bool isTrackTile() {
+// --------------------------------------------------
+// Track tile checking
+// --------------------------------------------------
+bool isTrackTile(char tile) {
+    if (tile == '-' || tile == '|' || tile == '/' || tile == '\\' ||
+        tile == '+' || tile == '=' || tile == 'S' || tile == 'D')
+        return true;
+
+    // A–Z
+    return (tile >= 'A' && tile <= 'Z');
 }
 
-// ----------------------------------------------------------------------------
-// Check if a tile is a switch.
-// ----------------------------------------------------------------------------
-// Returns true if the tile is 'A'..'Z'.
-// ----------------------------------------------------------------------------
-bool isSwitchTile() {
+// --------------------------------------------------
+// Switch tile check
+// --------------------------------------------------
+bool isSwitchTile(char tile) {
+    return (tile >= 'A' && tile <= 'Z');
 }
 
-// ----------------------------------------------------------------------------
-// Get switch index from character.
-// ----------------------------------------------------------------------------
-// Maps 'A'..'Z' to 0..25, else -1.
-// ----------------------------------------------------------------------------
-int getSwitchIndex() {
+// --------------------------------------------------
+// Convert switch char → index
+// --------------------------------------------------
+int getSwitchIndex(char tile) {
+    if (tile >= 'A' && tile <= 'Z') {
+        return tile - 'A';
+    }
+    return -1;
 }
 
-// ----------------------------------------------------------------------------
-// Check if a position is a spawn point.
-// ----------------------------------------------------------------------------
-// Returns true if x,y is a spawn.
-// ----------------------------------------------------------------------------
-bool isSpawnPoint() {
+// --------------------------------------------------
+// Spawn point check
+// --------------------------------------------------
+bool isSpawnPoint(int x, int y) {
+    for (int i = 0; i < spawnCount; i++) {
+        if (spawnPointsX[i] == x && spawnPointsY[i] == y) {
+            return true;
+        }
+    }
+    return false;
 }
 
-// ----------------------------------------------------------------------------
-// Check if a position is a destination.
-// ----------------------------------------------------------------------------
-// Returns true if x,y is a destination.
-// ----------------------------------------------------------------------------
-bool isDestinationPoint() {
+// --------------------------------------------------
+// Destination point check
+// --------------------------------------------------
+bool isDestinationPoint(int x, int y) {
+    for (int i = 0; < destCount; i++) {
+        if (destPointsX[i] == x && destPointsY[i] == y) {
+            return true;
+        }
+    }
+    return false;
 }
 
-// ----------------------------------------------------------------------------
-// Toggle a safety tile.
-// ----------------------------------------------------------------------------
-// Returns true if toggled successfully.
-// ----------------------------------------------------------------------------
-bool toggleSafetyTile() {
+// --------------------------------------------------
+// Toggle safety tile
+// --------------------------------------------------
+bool toggleSafetyTile(int x, int y) {
+    if (!isInBounds(x, y)) return false;
+
+    if (grid[y][x] == '=') {
+        grid[y][x] = '-'; // Default horizontal
+        return true;
+    }
+
+    if (grid[y][x] == '-' || grid[y][x] == '|') {
+        grid[y][x] = '=';
+        return true;
+    }
+
+    return false;
 }
