@@ -1,0 +1,8 @@
+Simulation Metrics
+=================
+Ticks Run: 16
+Trains Delivered: 1
+Trains Crashed: 4
+Switch Flips: 0
+Average Wait Time: 3.4
+Efficiency Score: 20
